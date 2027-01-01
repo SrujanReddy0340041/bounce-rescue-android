@@ -21,6 +21,6 @@ Write-Host "You will be prompted to enter a strong password and your name/org de
 if ($LASTEXITCODE -eq 0) {
     Write-Host ""
     Write-Host "Keystore created successfully! Back it up safely outside your project folder." -ForegroundColor Green
-    Write-Host "To sign an unsigned .aab locally:"
-    Write-Host '  jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore bounce_rescue_release.keystore bin\bouncerescue-1.0.0-arm64-v8a_armeabi-v7a-release-unsigned.aab bouncerescue'
+    Write-Host "To sign your local .aab, double-click sign_aab.bat or run:"
+    Write-Host '  jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore bounce_rescue_release.keystore dist\bounce-rescue-release.aab bouncerescue'
 }
