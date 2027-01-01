@@ -1,4 +1,4 @@
-# Bounce Rescue — Google Play Store Listing & Upload Checklist
+# Bounce Rescue — Google Play Store Listing & Local Build Guide
 
 ## 1. Ready-to-Paste Store Listing Copy
 
@@ -17,31 +17,32 @@
   - **20 Epic Boss Battles** — gliding bosses with Gold 2× Crit Cores all the way up to Level 100: Infinity Emperor!
   - **48 Animated Ball Skins** — unlock Classic, Epic, Mythic, Legendary, and 12 God-Tier Ultra Legendary skins!
   - **Power-Up Shop & Arcade Surprises** — Golden Piñata blocks, Mystery `?` blocks, Gliding Star Targets, 2× Fireballs, Split Multiballs, and 20× Rainbow Fever Auto-Cannons!
-  - **100% Offline** — no ads, no forced accounts, pure arcade fun.
 
 - **Category:** Games → Arcade
 - **Data Safety Answers:** Does your app collect or share any required user data types? → **No**
 - **Ads Declaration:** Contains ads? → **No**
 
-## 2. How to Finish Step 2 (Build Signed `.aab`) & Step 3 (Google Play Account)
+## 2. 100% Local Windows Build (Every Time — No GitHub Actions!)
 
-### Generate Your Private Release Keystore (1 command on this PC)
-Run in PowerShell inside `c:\temp\Arnav\bounce_rescue_android`:
+Run inside `c:\temp\Arnav\bounce_rescue_android`:
 ```powershell
-.\generate_keystore.ps1
+.\build_local.ps1
 ```
-Keep `bounce_rescue_release.keystore` and your password backed up safely!
+This builds both:
+- `dist\bounce-rescue-release.aab` (Google Play Store upload bundle)
+- `dist\bounce-rescue-debug.apk` (direct install on your Android phone for testing)
 
-### Build the `.aab` (Pick Either Way)
-- **Fastest (No WSL install needed — GitHub Cloud Build):**
-  1. Create a new GitHub repository and push the `bounce_rescue_android` folder.
-  2. (Optional) Add GitHub Secrets (`KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`) or download the unsigned `.aab` artifact and sign it locally with `jarsigner`.
-  3. Run the **Build Bounce Rescue Android AAB** workflow in the **Actions** tab and download the `.aab`!
-- **Local on Windows (via WSL2 Ubuntu):**
-  1. Run `wsl --install` in an Admin PowerShell and reboot.
-  2. Open Ubuntu, `cd /mnt/c/temp/Arnav/bounce_rescue_android`, and run `bash build_wsl.sh`.
+### Sign Your Release `.aab` Locally
+1. Create your private signing key once:
+   ```powershell
+   .\generate_keystore.ps1
+   ```
+2. Sign your `.aab` with `jarsigner`:
+   ```powershell
+   jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore bounce_rescue_release.keystore dist\bounce-rescue-release.aab bouncerescue
+   ```
+   *(Or create a local, gitignored `keystore.properties` file and `.\build_local.ps1` will auto-sign every build!)*
 
-### Register Google Play Developer Account (Step 3 — Must Be Done By You)
-1. Go to https://play.google.com/console and sign in with your Google Account.
-2. Pay the **$25 one-time** Google Play Developer registration fee and verify your ID.
-3. Click **Create App**, paste the Store Listing above, upload the graphics from `assets/` and `store_assets/`, upload your signed `.aab`, and start Closed Testing!
+## 3. Google Play Console Upload
+1. Register at https://play.google.com/console ($25 one-time fee + ID verification).
+2. Create the app, paste the listing copy above, upload the icon/banner/screenshots from `assets/` and `store_assets/`, upload your signed `dist\bounce-rescue-release.aab`, and start Closed Testing!

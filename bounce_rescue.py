@@ -17,6 +17,7 @@ import json
 import math
 import os
 import random
+import sys
 import pygame
 
 from bounce_rescue_levels import (
@@ -40,6 +41,7 @@ LAUNCH_Y = 618
 BALL_R = 7.5
 BASE_SPEED = 690.0
 
+IS_WEB = (sys.platform == "emscripten")
 IS_ANDROID = ("ANDROID_ARGUMENT" in os.environ) or ("ANDROID_PRIVATE" in os.environ)
 
 
@@ -174,7 +176,12 @@ def load_save():
         "volume": 1.0,
     }
     try:
-        if os.path.exists(SAVE_PATH):
+        if IS_WEB:
+            import platform
+            raw = platform.window.localStorage.getItem("bounce_rescue_save")
+            if raw:
+                default.update(json.loads(raw))
+        elif os.path.exists(SAVE_PATH):
             with open(SAVE_PATH, "r", encoding="utf-8") as f:
                 default.update(json.load(f))
     except Exception:
@@ -184,8 +191,12 @@ def load_save():
 
 def persist_save(save):
     try:
-        with open(SAVE_PATH, "w", encoding="utf-8") as f:
-            json.dump(save, f, indent=2)
+        if IS_WEB:
+            import platform
+            platform.window.localStorage.setItem("bounce_rescue_save", json.dumps(save))
+        else:
+            with open(SAVE_PATH, "w", encoding="utf-8") as f:
+                json.dump(save, f, indent=2)
     except Exception:
         pass
 
@@ -986,7 +997,9 @@ class BounceRescueGame:
     def __init__(self):
         pygame.init()
         pygame.display.set_caption("BOUNCE RESCUE")
-        if IS_ANDROID:
+        if IS_WEB:
+            self.display = pygame.display.set_mode((WIN_W, WIN_H))
+        elif IS_ANDROID:
             self.display = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
         else:
             self.display = pygame.display.set_mode((WIN_W, WIN_H), pygame.RESIZABLE)
@@ -2904,6 +2917,15 @@ class BounceRescueGame:
             scaled = pygame.transform.smoothscale(self.screen, (vp.w, vp.h))
             self.display.blit(scaled, vp.topleft)
         pygame.display.flip()
+
+    async def run_async(self):
+        import asyncio
+        while self.handle_events():
+            dt = min(0.04, self.clock.tick(60) / 1000.0)
+            self.update(dt)
+            self.render()
+            await asyncio.sleep(0)
+        pygame.quit()
 
     def run(self):
         while self.handle_events():

@@ -1,9 +1,17 @@
-# Never commit private Android signing keys or build caches!
+# Never commit private Android signing keys or local build artifacts!
 *.keystore
 *.jks
 *.p12
+keystore.properties
 .buildozer/
 bin/
+dist/
+pygbag_src/
+android_app/.gradle/
+android_app/local.properties
+android_app/build/
+android_app/app/build/
+android_app/app/src/main/assets/web/
 __pycache__/
 *.pyc
 bounce_rescue_save.json
