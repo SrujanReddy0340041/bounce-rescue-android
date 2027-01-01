@@ -1,0 +1,9 @@
+# Never commit private Android signing keys or build caches!
+*.keystore
+*.jks
+*.p12
+.buildozer/
+bin/
+__pycache__/
+*.pyc
+bounce_rescue_save.json
